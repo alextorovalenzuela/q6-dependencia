@@ -1,0 +1,40 @@
+plugins {
+    id 'java'
+    id 'org.owasp.dependencycheck' version '13.1.0'
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+
+    implementation 'org.apache.commons:commons-configuration2:2.15.0'
+
+    constraints {
+        implementation('org.apache.commons:commons-lang3:3.18.0') {
+            because 'Fix CVE-2025-48924'
+        }
+
+        implementation('org.apache.commons:commons-text:1.10.0') {
+            because 'Fix CVE-2022-42889 (Text4Shell)'
+        }
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+dependencyCheck {
+    failBuildOnCVSS = 7.0
+    nvd {
+        apiKey = System.getenv('NVD_API_KEY') ?: ''
+        delay = 4000
+    }
+}
